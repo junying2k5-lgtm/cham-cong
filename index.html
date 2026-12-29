@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Chấm Công Cá Nhân</title>
+  <meta name="description" content="Ứng dụng chấm công cá nhân offline theo chu kỳ chốt công 26 → 25 kèm Âm lịch Việt Nam, tối ưu cho iPhone.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Chấm Công">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-row">
+        <div class="header-title-wrap">
+          <h1 id="headerTitle" class="header-title">Chấm công</h1>
+          <p id="headerSubtitle" class="header-subtitle">Kỳ 26 → 25</p>
+        </div>
+        <div class="header-actions">
+          <button id="btnTodayTop" class="pill-btn" type="button" aria-label="Về hôm nay">Hôm nay</button>
+          <button id="btnThemeQuick" class="icon-btn" type="button" aria-label="Đổi giao diện sáng tối">
+            <svg id="themeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Period Switcher -->
+      <div class="period-bar">
+        <button id="btnPrevPeriod" class="nav-chevron" type="button" aria-label="Kỳ trước">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="period-center">
+          <div id="periodLabel" class="period-label">Tháng 1/2027</div>
+          <div id="periodRange" class="period-range">26/12/2026 – 25/01/2027</div>
+        </div>
+        <button id="btnNextPeriod" class="nav-chevron" type="button" aria-label="Kỳ sau">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main id="mainContent" class="app-main">
+      <!-- TAB 1: CHẤM CÔNG -->
+      <section id="tab-attendance" class="tab-view active" aria-label="Chấm công">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">Tổng công</span>
+            <strong id="kpiPaidCredits" class="kpi-value accent-green">0</strong>
+            <span id="kpiStdSub" class="kpi-sub">/ 26 chuẩn</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tăng ca</span>
+            <strong id="kpiOtHours" class="kpi-value accent-orange">0h</strong>
+            <span id="kpiOtSub" class="kpi-sub">quy đổi 0h</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Nghỉ / Phép</span>
+            <strong id="kpiLeaveCount" class="kpi-value accent-blue">0</strong>
+            <span id="kpiUnpaidSub" class="kpi-sub">0 không lương</span>
+          </div>
+        </div>
+
+        <!-- Quick Today Card -->
+        <div id="todayCard" class="card today-card">
+          <div class="today-card-top">
+            <div>
+              <div class="today-badge">HÔM NAY</div>
+              <div id="todayCardDate" class="today-date">--/--/----</div>
+              <div id="todayCardLunar" class="today-lunar">Âm lịch --</div>
+            </div>
+            <button id="btnTodayDetail" class="text-btn" type="button">Chi tiết ›</button>
+          </div>
+          <div class="quick-btn-row">
+            <button class="quick-btn q-full" data-quick="full" type="button">Đủ công</button>
+            <button class="quick-btn q-half" data-quick="half" type="button">Nửa công</button>
+            <button class="quick-btn q-leave" data-quick="leave" type="button">Nghỉ phép</button>
+            <button class="quick-btn q-ot" data-quick="ot" type="button">+ Tăng ca</button>
+          </div>
+        </div>
+
+        <!-- Calendar Card (26 -> 25, Monday first, in-period only) -->
+        <div id="calendarCard" class="card calendar-card">
+          <div class="calendar-weekdays">
+            <span>T2</span>
+            <span>T3</span>
+            <span>T4</span>
+            <span>T5</span>
+            <span>T6</span>
+            <span>T7</span>
+            <span class="is-sun">CN</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <div class="calendar-footer">
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot st-full"></i>1.0</span>
+              <span class="legend-item"><i class="dot st-half"></i>0.5</span>
+              <span class="legend-item"><i class="dot st-leave"></i>P</span>
+              <span class="legend-item"><i class="dot st-holiday"></i>L</span>
+              <span class="legend-item"><i class="dot st-unpaid"></i>K</span>
+              <span class="legend-item"><i class="dot ot-dot"></i>OT</span>
+            </div>
+            <span class="swipe-hint">Vuốt trái/phải đổi kỳ</span>
+          </div>
+        </div>
+
+        <!-- Bulk Action -->
+        <div class="action-row">
+          <button id="btnBulkFill" class="secondary-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Chấm nhanh đủ công đến hôm nay
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: THỐNG KÊ -->
+      <section id="tab-stats" class="tab-view" aria-label="Thống kê">
+        <!-- Income Summary Card -->
+        <div class="card income-card">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">ƯỚC TÍNH THU NHẬP KỲ NÀY</span>
+              <div id="incomeTotal" class="income-total">0 đ</div>
+            </div>
+            <button id="btnToggleMoney" class="icon-btn subtle" type="button" aria-label="Ẩn hiện số tiền"></button>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row">
+              <span>Lương công hưởng lương</span>
+              <strong id="incBase">0 đ</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Tiền tăng ca (OT)</span>
+              <strong id="incOt">0 đ</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Phụ cấp cố định</span>
+              <strong id="incFixed">0 đ</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Phụ cấp theo ngày</span>
+              <strong id="incDaily">0 đ</strong>
+            </div>
+            <div class="breakdown-row is-deduct">
+              <span>Khấu trừ</span>
+              <strong id="incDeduct">-0 đ</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Detail Card -->
+        <div class="card">
+          <h2 class="card-title">Chi tiết công &amp; tăng ca</h2>
+          <div id="statsDetailGrid" class="stats-grid"></div>
+          <div id="otRateBreakdown" class="ot-rate-chips"></div>
+        </div>
+
+        <!-- 6-Period SVG Bar Chart -->
+        <div class="card">
+          <div class="card-head-simple">
+            <h2 class="card-title">Biểu đồ 6 kỳ gần nhất</h2>
+            <div class="chart-legend">
+              <span><i class="swatch sw-work"></i>Công</span>
+              <span><i class="swatch sw-ot"></i>OT (h)</span>
+            </div>
+          </div>
+          <div id="periodChart" class="chart-box"></div>
+        </div>
+
+        <!-- Period Day Log -->
+        <div class="card">
+          <div class="card-head-simple">
+            <h2 class="card-title">Nhật ký trong kỳ</h2>
+            <div id="logFilterChips" class="chip-group">
+              <button class="filter-chip active" data-filter="all" type="button">Tất cả</button>
+              <button class="filter-chip" data-filter="ot" type="button">Có OT</button>
+              <button class="filter-chip" data-filter="leave" type="button">Nghỉ</button>
+              <button class="filter-chip" data-filter="note" type="button">Ghi chú</button>
+            </div>
+          </div>
+          <div id="periodLogList" class="log-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: XUẤT & IN -->
+      <section id="tab-export" class="tab-view" aria-label="Xuất và In">
+        <div class="card">
+          <h2 class="card-title">Xuất bảng chấm công kỳ hiện tại</h2>
+          <p class="card-desc">Tệp được tạo ngay trên iPhone, không gửi dữ liệu ra máy chủ ngoài.</p>
+          <div class="export-actions">
+            <button id="btnExportCSV" class="export-tile" type="button">
+              <div class="tile-icon green">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              </div>
+              <div class="tile-text">
+                <strong>Xuất Excel (.csv)</strong>
+                <span>Đầy đủ ngày, thứ, âm lịch, giờ vào/ra, OT &amp; tổng kết</span>
+              </div>
+              <span class="tile-arrow">›</span>
+            </button>
+
+            <button id="btnPrintA4" class="export-tile" type="button">
+              <div class="tile-icon dark">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              </div>
+              <div class="tile-text">
+                <strong>In / Lưu PDF khổ A4 ngang</strong>
+                <span>Đen trắng sắc nét theo đúng mẫu giấy 26 → 25</span>
+              </div>
+              <span class="tile-arrow">›</span>
+            </button>
+
+            <button id="btnShareSummary" class="export-tile" type="button">
+              <div class="tile-icon blue">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              </div>
+              <div class="tile-text">
+                <strong>Gửi tóm tắt nhanh (Zalo / Tin nhắn)</strong>
+                <span>Sao chép hoặc chia sẻ tổng công &amp; giờ tăng ca</span>
+              </div>
+              <span class="tile-arrow">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Sao lưu &amp; Khôi phục dữ liệu</h2>
+          <p class="card-desc">Dữ liệu lưu cục bộ trên iPhone. Hãy sao lưu định kỳ ra iCloud / Tệp để không mất khi đổi máy.</p>
+          <div class="export-actions">
+            <button id="btnBackupJSON" class="export-tile" type="button">
+              <div class="tile-icon orange">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div class="tile-text">
+                <strong>Sao lưu toàn bộ (.json)</strong>
+                <span id="backupMetaText">Lưu toàn bộ lịch sử chấm công &amp; cài đặt</span>
+              </div>
+              <span class="tile-arrow">›</span>
+            </button>
+
+            <label class="export-tile" for="inputRestoreFile">
+              <div class="tile-icon purple">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="tile-text">
+                <strong>Khôi phục từ file (.json)</strong>
+                <span>Nhập lại bản sao lưu đã lưu trước đó</span>
+              </div>
+              <span class="tile-arrow">›</span>
+            </label>
+            <input id="inputRestoreFile" type="file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CÀI ĐẶT -->
+      <section id="tab-settings" class="tab-view" aria-label="Cài đặt">
+        <div id="installGuideCard" class="card install-card">
+          <div class="install-head">
+            <img src="icons/apple-touch-icon.png" alt="Icon Chấm Công" class="install-icon">
+            <div>
+              <strong id="installTitle">Cài thành App trên iPhone</strong>
+              <p id="installSubtitle">Mở toàn màn hình, dùng 100% offline không cần mạng</p>
+            </div>
+          </div>
+          <ol id="installSteps" class="install-steps">
+            <li>Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone.</li>
+            <li>Chạm nút <strong>Chia sẻ</strong> (hình vuông có mũi tên lên) ở thanh dưới.</li>
+            <li>Chọn <strong>Thêm vào Màn hình chính</strong> (Add to Home Screen) → <strong>Thêm</strong>.</li>
+          </ol>
+        </div>
+
+        <form id="settingsForm" class="card form-card" autocomplete="off">
+          <h2 class="card-title">Thông tin cá nhân</h2>
+          <div class="form-row">
+            <label for="setEmployeeName">Họ và tên</label>
+            <input id="setEmployeeName" type="text" placeholder="Ví dụ: Nguyễn Văn A">
+          </div>
+          <div class="form-row">
+            <label for="setDepartment">Bộ phận / Công ty</label>
+            <input id="setDepartment" type="text" placeholder="Tùy chọn">
+          </div>
+
+          <h2 class="card-title mt">Chu kỳ chấm công</h2>
+          <div class="form-row">
+            <label for="setCutoffDay">Ngày chốt công</label>
+            <input id="setCutoffDay" type="number" min="15" max="31" inputmode="numeric">
+          </div>
+          <p class="field-hint">Mặc định <strong>25</strong> → chu kỳ tính từ <strong>26 tháng trước đến 25 tháng này</strong> (nhập 31 để tính trọn tháng 1 → cuối tháng).</p>
+          <div class="form-row">
+            <label for="setWorkMode">Ngày làm việc</label>
+            <select id="setWorkMode">
+              <option value="mon-sat">Thứ Hai – Thứ Bảy</option>
+              <option value="mon-fri">Thứ Hai – Thứ Sáu</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="setStandardDays">Công chuẩn / tháng</label>
+            <input id="setStandardDays" type="number" min="1" max="31" step="0.5" inputmode="decimal">
+          </div>
+          <div class="form-row">
+            <label for="setHoursPerDay">Số giờ / ngày công</label>
+            <input id="setHoursPerDay" type="number" min="1" max="24" step="0.5" inputmode="decimal">
+          </div>
+
+          <h2 class="card-title mt">Lương &amp; Tăng ca (ước tính)</h2>
+          <div class="form-row">
+            <label for="setBaseSalary">Lương cơ bản (đ)</label>
+            <input id="setBaseSalary" type="number" min="0" step="100000" inputmode="numeric">
+          </div>
+          <div class="form-row">
+            <label for="setFixedAllowance">Phụ cấp cố định (đ)</label>
+            <input id="setFixedAllowance" type="number" min="0" step="50000" inputmode="numeric">
+          </div>
+          <div class="form-row">
+            <label for="setDeductions">Khấu trừ (BHXH/khác)</label>
+            <input id="setDeductions" type="number" min="0" step="50000" inputmode="numeric">
+          </div>
+          <div class="form-grid-3">
+            <div class="form-col">
+              <label for="setOtNormal">OT ngày thường</label>
+              <input id="setOtNormal" type="number" min="1" max="5" step="0.1" inputmode="decimal">
+            </div>
+            <div class="form-col">
+              <label for="setOtWeekend">OT cuối tuần</label>
+              <input id="setOtWeekend" type="number" min="1" max="5" step="0.1" inputmode="decimal">
+            </div>
+            <div class="form-col">
+              <label for="setOtHoliday">OT ngày lễ</label>
+              <input id="setOtHoliday" type="number" min="1" max="5" step="0.1" inputmode="decimal">
+            </div>
+          </div>
+
+          <h2 class="card-title mt">Giao diện</h2>
+          <div class="form-row">
+            <label for="setTheme">Chế độ màu</label>
+            <select id="setTheme">
+              <option value="auto">Tự động theo iPhone</option>
+              <option value="light">Sáng</option>
+              <option value="dark">Tối</option>
+            </select>
+          </div>
+
+          <button id="btnSaveSettings" class="primary-btn mt" type="submit">Lưu cài đặt</button>
+        </form>
+
+        <div class="card danger-card">
+          <h2 class="card-title">Quản lý dữ liệu</h2>
+          <div class="danger-row">
+            <button id="btnClearPeriod" class="outline-danger-btn" type="button">Xóa kỳ đang xem</button>
+            <button id="btnClearAll" class="outline-danger-btn solid" type="button">Xóa toàn bộ</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- iOS Frosted Tab Bar -->
+    <nav class="tab-bar" role="tablist" aria-label="Điều hướng chính">
+      <button class="tab-item active" data-tab="attendance" role="tab" aria-selected="true" type="button">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+        <span>Chấm công</span>
+      </button>
+      <button class="tab-item" data-tab="stats" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Thống kê</span>
+      </button>
+      <button class="tab-item" data-tab="export" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span>Xuất &amp; In</span>
+      </button>
+      <button class="tab-item" data-tab="settings" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Day Edit Bottom Sheet -->
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden></div>
+  <div id="daySheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-grabber"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetTitle" class="sheet-title">--/--/----</h2>
+        <p id="sheetSubtitle" class="sheet-subtitle">Âm lịch --</p>
+      </div>
+      <button id="btnCloseSheet" class="icon-close" type="button" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="sheet-label">Trạng thái ngày công</div>
+      <div id="statusPicker" class="status-grid">
+        <button type="button" class="status-pill" data-status="full"><span class="sp-code st-full">1.0</span><span>Đủ công</span></button>
+        <button type="button" class="status-pill" data-status="half"><span class="sp-code st-half">0.5</span><span>Nửa công</span></button>
+        <button type="button" class="status-pill" data-status="leave"><span class="sp-code st-leave">P</span><span>Nghỉ phép</span></button>
+        <button type="button" class="status-pill" data-status="holiday"><span class="sp-code st-holiday">L</span><span>Nghỉ lễ</span></button>
+        <button type="button" class="status-pill" data-status="unpaid"><span class="sp-code st-unpaid">K</span><span>Nghỉ KL</span></button>
+        <button type="button" class="status-pill" data-status="off"><span class="sp-code st-off">N</span><span>Ngày nghỉ</span></button>
+      </div>
+
+      <div class="sheet-row-2">
+        <div class="sheet-field">
+          <div class="label-inline">
+            <label for="inpCheckIn">Giờ vào</label>
+            <button type="button" class="mini-link" data-now="inpCheckIn">Giờ này</button>
+          </div>
+          <input id="inpCheckIn" type="time">
+        </div>
+        <div class="sheet-field">
+          <div class="label-inline">
+            <label for="inpCheckOut">Giờ ra</label>
+            <button type="button" class="mini-link" data-now="inpCheckOut">Giờ này</button>
+          </div>
+          <input id="inpCheckOut" type="time">
+        </div>
+      </div>
+
+      <div class="sheet-label-row">
+        <span class="sheet-label">Tăng ca (OT)</span>
+        <span id="otRateBadge" class="rate-hint">Hệ số ×1.5</span>
+      </div>
+      <div class="ot-chips">
+        <button type="button" class="ot-chip" data-ot="0">0h</button>
+        <button type="button" class="ot-chip" data-ot="0.5">0.5h</button>
+        <button type="button" class="ot-chip" data-ot="1">1h</button>
+        <button type="button" class="ot-chip" data-ot="1.5">1.5h</button>
+        <button type="button" class="ot-chip" data-ot="2">2h</button>
+        <button type="button" class="ot-chip" data-ot="3">3h</button>
+        <button type="button" class="ot-chip" data-ot="4">4h</button>
+      </div>
+      <div class="sheet-row-2">
+        <div class="sheet-field">
+          <label for="inpOtHours">Giờ OT tùy nhập</label>
+          <input id="inpOtHours" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="0">
+        </div>
+        <div class="sheet-field">
+          <label for="inpOtRate">Hệ số OT</label>
+          <select id="inpOtRate">
+            <option value="1.5">×1.5 (Ngày thường)</option>
+            <option value="2">×2.0 (Cuối tuần)</option>
+            <option value="3">×3.0 (Ngày lễ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sheet-field">
+        <label for="inpAllowance">Phụ cấp ngày (đ) — cơm / xăng xe / thưởng</label>
+        <input id="inpAllowance" type="number" min="0" step="10000" inputmode="numeric" placeholder="0">
+      </div>
+
+      <div class="sheet-field">
+        <label for="inpNote">Ghi chú</label>
+        <textarea id="inpNote" rows="2" placeholder="Ví dụ: Đi công tác, về sớm, ca đêm..."></textarea>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button id="btnDeleteDay" class="delete-btn" type="button">Xóa ngày</button>
+      <button id="btnSaveDay" class="primary-btn flex-1" type="button">Lưu chấm công</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Dedicated Print View (A4 Landscape B&W matching printed Excel layout) -->
+  <div id="printView" class="print-only" aria-hidden="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
